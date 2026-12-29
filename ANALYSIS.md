@@ -1,16 +1,33 @@
 # printf AI Code Review: Error Handling and Edge Cases
 
-Repository analyzed: [iscopel/holbertonschool-printf](https://github.com/iscopel/holbertonschool-printf), my fork of our team repository [1xfadwa/holbertonschool-printf](https://github.com/1xfadwa/holbertonschool-printf). The code analyzed is the team version at commit `c32c8d1`. The source code was not modified.
+Repository analyzed: [iscopel/holbertonschool-printf](https://github.com/iscopel/holbertonschool-printf), my fork of our team repository [1xfadwa/holbertonschool-printf](https://github.com/1xfadwa/holbertonschool-printf). The code analyzed is the team version at commit `c32c8d1`, and all line numbers in this report refer to that commit. The source code was not modified during the review. After the mentor evaluation, only comments in `handlers.c` were updated; the logic is the same.
 
-This `printf` was written in a team of two. This review is individual work on my own copy of the project. My focus area is error handling and edge cases (5).
+This is a two-person team project. The section [Team collaboration](#team-collaboration) explains who did what. This review is individual work on my own copy of the project. My focus area is error handling and edge cases (5).
 
 Blog post: [My printf Said "Success" While Printing Nothing](https://medium.com/@lamar0mohammed7/my-printf-said-success-while-printing-nothing-the-ai-reviewer-almost-noticed-fb59f5945daf) (same text in [POST.md](POST.md)).
+
+## Team collaboration
+
+The team is Lamar Alrusini ([iscopel](https://github.com/iscopel)) and Fadwa ([1xfadwa](https://github.com/1xfadwa)).
+
+**Implementation.** We did not write one codebase together from the start. Each of us first built a separate `_printf`. We later chose one repository for the team, and we chose Fadwa's. That is why the code analyzed here comes from a single commit by Fadwa (`85c3d27`).
+
+| Work | Lamar | Fadwa |
+| --- | --- | --- |
+| `_printf` implementation | A separate version with AI assistance, supporting `%c`, `%s`, `%%`, `%d` and `%i`. It is not the code in this repository | The version adopted by the team: `_printf.c`, `handlers.c`, `_putchar.c`, `main.h` |
+| Review focus area | 5, Error Handling and Edge Cases | 2, Variadic Argument Handling |
+| AI reviewer | Claude | ChatGPT |
+| Changes after the mentor evaluation (this fork) | `README.md`, comments in `handlers.c`, corrections in the report and the post | Not part of this fork |
+
+**Coordination.** We coordinated through text messages. We picked different focus areas so that our reviews of the same code would not overlap, and each of us wrote her own report and blog post.
+
+**What I would do differently.** Working separately meant that the commit history does not show shared work on the code. Next time I would start from one repository, divide the functions before coding, and use branches and pull requests.
 
 ## Task 0: Codebase confirmation and global understanding
 
 ### 0.1 Codebase confirmation
 
-I analyzed our team `_printf`, from my fork. I read every source and header file and did not change any of them. The code is four files, about 186 lines.
+I analyzed the `_printf` version our team adopted, from my fork. I read every source and header file and did not change any of them during the review. The code is four files, about 186 lines.
 
 ### Overall architecture
 
@@ -142,7 +159,7 @@ The AI said it reasoned from the code and did not compile or run anything.
 
 ## Task 3: Analysis and critique of the AI feedback
 
-I tested every example the AI gave. Its predictions were all correct. Its weak points were completeness and severity: it missed a case where total failure is reported as success, and it rated a crash on a standard format too low.
+I tested the AI's predictions of exact output and return value. They were all correct. Its weak points were completeness and severity: it missed a case where total failure is reported as success, and it rated a crash on a standard format too low.
 
 ### Verification runs
 
@@ -178,14 +195,15 @@ Ubuntu, x86-64. `git status` stayed clean.
 
 | Category | Findings | My assessment |
 | --- | --- | --- |
-| Correct and useful | 4, 5, 6, 9, 14, 17 | Real issues, all confirmed by my runs; severities discussed below |
-| Correct, positive | 7, 8, 11, 12, 13, 19 | Confirmed by T1, T2, T8, T9, T10 |
+| Correct and useful | 4, 5, 6, 9, 14 | Real issues, all confirmed by my runs; severities discussed below |
+| Correct, positive | 7, 8, 11, 12, 13 | Confirmed by T1, T2, T8, T9, T10 |
+| Reasonable, not tested | 17, 19 | I agree from reading the code, but no run confirms them. For 17, a missing argument is undefined behavior, so one run would not prove anything. For 19, I did not measure performance |
 | Correct, outside my focus | 16, 18 | True; not analyzed in depth here |
 | Superficial or generic | 1, 2, 3, 10 | Style comments that would fit almost any student project |
 | Unverified | 15 | Possible in theory; I did not test it |
-| Incorrect or unsafe | None found | Every example matched my run |
+| Incorrect or unsafe | None found | Every predicted output and return value I tested matched |
 
-The AI was right every time it gave a number. My test calls add brackets around each conversion, and after counting those, every example matched, including `"Hello"` returning -5 with stdout closed.
+The AI was right every time it gave a number. My test calls add brackets around each conversion, and after counting those, every tested prediction matched, including `"Hello"` returning -5 with stdout closed.
 
 ### Where I disagree with the review
 
@@ -218,13 +236,13 @@ The AI understood each error path on its own. It did not follow them to their ef
 
 2. **Malformed formats return -1 after printing.** T3 printed `abc` and T11 printed `%`, then both returned -1. A caller sees "error" while text is already on the screen. The AI caught this (finding 6) and rated it Medium. I agree.
 
-3. **Unsupported standard formats shift every argument after them.** In T5 the `5L` stays unread. Here nothing comes after it, so the only symptom is wrong text. In T14 the next `%s` reads `5L` as a pointer and the program crashes. The AI saw the mechanism but did not connect it to finding 4 or rate it as a crash on valid input.
+3. **Unsupported standard formats shift every argument after them.** In T5 the `5L` stays unread. Here nothing comes after it, so the only symptom is wrong text. In T14 the next `%s` runs `va_arg(args, char *)`, but the next argument is `5L`, a `long`. The type given to `va_arg` must be compatible with the type of the actual argument. `long` and `char *` are not compatible, so this is **undefined behavior** (C11 §7.16.1.1). The segmentation fault is only one possible result: on my machine the value 5 was used as an address, and reading it crashed. The AI saw the mechanism but never called it undefined behavior, did not connect it to finding 4, and did not rate it as a crash on valid input.
 
 4. **The boundary values are handled well.** `NULL` format, empty format, empty string, `0`, `INT_MIN` and `'\0'` all gave the right output and count (T1, T2, T8, T9, T10, T12). The `INT_MIN` method, `-(n + 1)` and then `+ 1` in unsigned arithmetic, avoids signed overflow. The AI explained it correctly.
 
 5. **`(null)` is a choice, not a rule.** Passing `NULL` to `%s` is undefined behavior in ISO C. Printing `(null)` copies glibc. The AI said this clearly, and I agree.
 
-**Uncertainty.** I did not test output longer than `INT_MAX` characters (finding 15), `EINTR`, or other C libraries. All runs were on one x86-64 machine. The `%ld` crash depends on what `5L` looks like as a pointer, so on another system it might print garbage instead of crashing, but it would still be wrong.
+**Uncertainty.** I did not test output longer than `INT_MAX` characters (finding 15), `EINTR`, or other C libraries. All runs were on one x86-64 machine. The `%ld` crash is undefined behavior, so the result is not guaranteed: another system might print garbage instead of crashing, but the call would still be wrong.
 
 ### Risk of trusting the review as written
 

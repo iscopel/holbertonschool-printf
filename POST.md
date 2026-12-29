@@ -4,9 +4,9 @@
 
 ## 1. Introduction
 
-For the Holberton School `printf` project, my teammate and I wrote our own `_printf` in C. It is small — four files, about 186 lines — and supports `%c`, `%s`, `%%`, `%d` and `%i`. The design is simple: `_printf` scans the format string, `get_handler` looks up a handler in a small table of function pointers, the handler pulls its argument with `va_arg`, and every byte goes out through `_putchar`, which calls `write(1, &c, 1)`.
+For the Holberton School `printf` project, my teammate and I each built a `_printf` in C, then chose hers as the team version. That is the code reviewed here. It is small — four files, about 186 lines — and supports `%c`, `%s`, `%%`, `%d` and `%i`. The design is simple: `_printf` scans the format string, `get_handler` looks up a handler in a small table of function pointers, the handler pulls its argument with `va_arg`, and every byte goes out through `_putchar`, which calls `write(1, &c, 1)`.
 
-In this follow-up project, I continued on my own copy of our code and used an AI tool as a code reviewer — not as an author. Then I evaluated the AI's review. The code was never modified.
+In this follow-up project, I continued on my own copy of the team code and used an AI tool as a code reviewer — not as an author. Then I evaluated the AI's review. The code was not modified during the review.
 
 ## 2. Focus Area: Error Handling and Edge Cases
 
@@ -93,7 +93,7 @@ The AI said the `int` count could overflow on very long output. That is true in 
 
 ### Superficial feedback
 
-Five findings were style comments (`static const`, `const char *`, the header layout, the function-pointer syntax). They are not wrong, but they would apply to almost any student project and say nothing about correctness.
+Four findings were style comments (`static const`, `const char *`, the header layout, the function-pointer syntax). They are not wrong, but they would apply to almost any student project and say nothing about correctness.
 
 ## 6. Reflection on AI as a Reviewer
 

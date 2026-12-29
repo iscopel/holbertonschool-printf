@@ -4,7 +4,7 @@
  * print_char - prints a character
  * @args: va_list containing the character
  *
- * Return: number of characters printed
+ * Return: 1 on success, -1 if the write fails
  */
 int print_char(va_list args)
 {
@@ -17,7 +17,7 @@ int print_char(va_list args)
  * print_string - prints a string
  * @args: va_list containing the string
  *
- * Return: number of characters printed
+ * Return: length of the string; failed writes are not detected
  */
 int print_string(va_list args)
 {
@@ -38,7 +38,7 @@ int print_string(va_list args)
  * print_percent - prints a percent sign
  * @args: va_list (unused)
  *
- * Return: 1
+ * Return: 1 on success, -1 if the write fails
  */
 int print_percent(va_list args)
 {
@@ -50,7 +50,7 @@ int print_percent(va_list args)
  * print_int - prints an integer (%d and %i)
  * @args: va_list containing the integer
  *
- * Return: number of characters printed
+ * Return: number of characters printed; each failed write subtracts 1
  */
 int print_int(va_list args)
 {
@@ -62,6 +62,11 @@ int print_int(va_list args)
 	if (n < 0)
 	{
 		count += _putchar('-');
+		/*
+		 * -INT_MIN does not fit in an int, so -n would overflow.
+		 * n + 1 is safe to negate; the missing 1 is added back
+		 * after the cast, in unsigned arithmetic.
+		 */
 		num = (unsigned int)(-(n + 1)) + 1;
 	}
 	else
