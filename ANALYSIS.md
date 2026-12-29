@@ -66,7 +66,7 @@ This is the part of the code my focus area covers.
 
 ### Known constraints
 
-These are the usual Holberton `printf` rules. The repository does not list them.
+These are the usual Holberton `printf` rules. At commit `c32c8d1`, the repository did not list them; the README now does.
 
 - Compiled with `gcc -Wall -Werror -Wextra -pedantic -std=gnu89`.
 - Betty style, no global variables, at most 5 functions per file.
