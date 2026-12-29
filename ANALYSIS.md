@@ -2,7 +2,7 @@
 
 Repository analyzed: [iscopel/holbertonschool-printf](https://github.com/iscopel/holbertonschool-printf), my fork of our team repository [1xfadwa/holbertonschool-printf](https://github.com/1xfadwa/holbertonschool-printf). The code analyzed is the team version at commit `c32c8d1`, and all line numbers in this report refer to that commit. The source code was not modified during the review. After the mentor evaluation, only comments in `handlers.c` were updated; the logic is the same.
 
-This is a two-person team project. The section [Team collaboration](#team-collaboration) explains who did what. This review is individual work on my own copy of the project. My focus area is error handling and edge cases (5).
+This is a two-person team project. The section [Team collaboration](#team-collaboration) explains who did what. This review is individual work on my own copy of the project. My focus area is error handling and edge cases (5). AI (Claude) also helped me draft this report, the README and the changes after the mentor evaluation.
 
 Blog post: [My printf Said "Success" While Printing Nothing](https://medium.com/@lamar0mohammed7/my-printf-said-success-while-printing-nothing-the-ai-reviewer-almost-noticed-fb59f5945daf) (same text in [POST.md](POST.md)).
 
